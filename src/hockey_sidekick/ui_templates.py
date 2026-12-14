@@ -466,6 +466,28 @@ def render_root_gallery_html(deliverables_root: str | Path) -> str:
   padding: 32px; text-align: center; border-radius: var(--radius);
   background: var(--surface); border: 1px dashed var(--border-strong); color: var(--text-muted);
 }}
+.yt-bar {{
+  background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+  padding: 16px 18px; margin-bottom: 20px;
+  display: flex; flex-direction: column; gap: 12px;
+}}
+.yt-row {{ display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }}
+.yt-input {{
+  flex: 1 1 280px; padding: 9px 12px; border-radius: 8px;
+  border: 1px solid var(--border-strong); background: var(--surface-2);
+  color: var(--text); font-size: 0.88rem; outline: none;
+}}
+.yt-input:focus {{ border-color: var(--accent); }}
+.yt-select {{
+  padding: 9px 10px; border-radius: 8px;
+  border: 1px solid var(--border-strong); background: var(--surface-2);
+  color: var(--text); font-size: 0.85rem;
+}}
+.yt-cmd {{
+  font-family: var(--font-mono); font-size: 0.78rem; color: var(--accent);
+  background: #080d0b; border: 1px solid var(--border); border-radius: 8px;
+  padding: 10px 12px; overflow-x: auto; white-space: nowrap; flex: 1 1 320px;
+}}
   </style>
 </head>
 <body>
@@ -483,6 +505,31 @@ def render_root_gallery_html(deliverables_root: str | Path) -> str:
       </div>
     </header>
 
+    <section class="yt-bar" aria-label="Pull from YouTube">
+      <div class="yt-row" style="justify-content:space-between;">
+        <div>
+          <strong style="font-size:0.95rem;">Pull from YouTube (Live Stream or Old Match)</strong>
+          <span class="brand-sub" style="margin-left:8px;">Paste a YouTube link to generate your Docker ingest command</span>
+        </div>
+        <select id="ytRunner" class="yt-select" onchange="updateYtCmd()">
+          <option value="docker">Docker (Local / Lightsail)</option>
+          <option value="cli">Python CLI</option>
+        </select>
+      </div>
+      <div class="yt-row">
+        <input id="ytUrl" class="yt-input" type="url" placeholder="https://www.youtube.com/watch?v=... or /live/..." oninput="updateYtCmd()" />
+        <select id="ytProfile" class="yt-select" onchange="updateYtCmd()">
+          <option value="halftime_fast">halftime_fast</option>
+          <option value="postmatch_full">postmatch_full</option>
+        </select>
+        <input id="ytLiveSec" class="yt-input" style="flex:0 1 150px;" type="number" min="10" step="10" value="120" title="Live capture seconds (ignored for old VODs)" oninput="updateYtCmd()" />
+      </div>
+      <div class="yt-row">
+        <code id="ytCmdPreview" class="yt-cmd">docker compose run --rm hockey-sidekick-worker hockey-sidekick pull-youtube "https://www.youtube.com/watch?v=..." --process --profile halftime_fast --live-duration-sec 120</code>
+        <button type="button" class="btn primary" id="ytCopyBtn" onclick="copyYtCmd()">Copy Command</button>
+      </div>
+    </section>
+
     <main class="match-grid" id="matchGrid">
       {cards_html}
     </main>
@@ -495,6 +542,29 @@ def render_root_gallery_html(deliverables_root: str | Path) -> str:
         const hay = card.getAttribute("data-search") || "";
         card.style.display = !q || hay.includes(q) ? "flex" : "none";
       }});
+    }}
+
+    function updateYtCmd() {{
+      const url = (document.getElementById("ytUrl").value || "https://www.youtube.com/watch?v=...").trim();
+      const profile = document.getElementById("ytProfile").value;
+      const liveSec = document.getElementById("ytLiveSec").value || "120";
+      const runner = document.getElementById("ytRunner").value;
+      const prefix = runner === "docker"
+        ? "docker compose run --rm hockey-sidekick-worker hockey-sidekick"
+        : "hockey-sidekick";
+      const cmd = `${{prefix}} pull-youtube "${{url}}" --process --profile ${{profile}} --live-duration-sec ${{liveSec}}`;
+      document.getElementById("ytCmdPreview").textContent = cmd;
+    }}
+
+    function copyYtCmd() {{
+      const text = document.getElementById("ytCmdPreview").textContent;
+      if (navigator.clipboard) {{
+        navigator.clipboard.writeText(text).then(() => {{
+          const btn = document.getElementById("ytCopyBtn");
+          btn.textContent = "Copied!";
+          setTimeout(() => {{ btn.textContent = "Copy Command"; }}, 1500);
+        }});
+      }}
     }}
   </script>
 </body>

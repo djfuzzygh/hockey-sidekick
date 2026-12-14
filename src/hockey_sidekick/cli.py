@@ -15,6 +15,7 @@ from hockey_sidekick.homography import PitchHomography
 from hockey_sidekick.schemas import MatchEvent, TrackingFrame, read_jsonl, write_jsonl
 from hockey_sidekick.viewer import ReplayViewer
 from hockey_sidekick.watch_daemon import WatchFolderDaemon
+from hockey_sidekick.youtube_ingest import download_youtube_match
 
 
 def _parse_point_pairs(raw: list[str]) -> list[list[float]]:
@@ -128,6 +129,17 @@ def cmd_calibrate(args: argparse.Namespace) -> int:
 
 
 def cmd_process(args: argparse.Namespace) -> int:
+    video_path = args.video
+    if getattr(args, "youtube", None):
+        yt_res = download_youtube_match(
+            url=args.youtube,
+            output_dir=Path(args.runs_dir) / args.match_id,
+            match_id=args.match_id,
+            live_duration_sec=args.live_duration_sec,
+            live_from_start=args.live_from_start,
+        )
+        video_path = str(yt_res.video_path)
+
     orchestrator = MatchPipelineOrchestrator(
         runs_root=args.runs_dir,
         deliverables_root=args.deliverables_dir,
@@ -135,7 +147,7 @@ def cmd_process(args: argparse.Namespace) -> int:
     result = orchestrator.run(
         match_id=args.match_id,
         profile=args.profile,
-        video_path=args.video,
+        video_path=video_path,
         events_path=args.events,
         calibration_path=args.calibration,
         time_budget_override_sec=args.time_budget_sec,
@@ -151,6 +163,41 @@ def cmd_process(args: argparse.Namespace) -> int:
         },
         indent=2,
     ))
+    return 0
+
+
+def cmd_pull_youtube(args: argparse.Namespace) -> int:
+    yt_res = download_youtube_match(
+        url=args.url,
+        output_dir=args.inbox_dir,
+        match_id=args.match_id,
+        max_height=args.max_height,
+        live_duration_sec=args.live_duration_sec,
+        live_from_start=args.live_from_start,
+    )
+    print(json.dumps(
+        {
+            "match_id": yt_res.match_id,
+            "video_path": str(yt_res.video_path),
+            "source_url": yt_res.source_url,
+            "is_live": yt_res.is_live,
+            "title": yt_res.title,
+        },
+        indent=2,
+    ))
+    if args.process:
+        orchestrator = MatchPipelineOrchestrator(
+            runs_root=args.runs_dir,
+            deliverables_root=args.deliverables_dir,
+        )
+        result = orchestrator.run(
+            match_id=yt_res.match_id,
+            profile=args.profile,
+            video_path=yt_res.video_path,
+            events_path=args.events,
+            calibration_path=args.calibration,
+        )
+        print(f"Processed YouTube match -> {result.index_html_path}")
     return 0
 
 
@@ -235,12 +282,30 @@ def build_parser() -> argparse.ArgumentParser:
     p_proc.add_argument("--match-id", required=True)
     p_proc.add_argument("--profile", default="halftime_fast", choices=["halftime_fast", "postmatch_full"])
     p_proc.add_argument("--video", default=None)
+    p_proc.add_argument("--youtube", default=None, help="YouTube VOD or live-stream URL")
+    p_proc.add_argument("--live-duration-sec", type=float, default=120.0)
+    p_proc.add_argument("--live-from-start", action="store_true")
     p_proc.add_argument("--events", default=None)
     p_proc.add_argument("--calibration", default=None)
     p_proc.add_argument("--time-budget-sec", type=float, default=None)
     p_proc.add_argument("--runs-dir", default="runs")
     p_proc.add_argument("--deliverables-dir", default="deliverables/ipad_ready")
     p_proc.set_defaults(func=cmd_process)
+
+    p_yt = sub.add_parser("pull-youtube", help="Pull a YouTube VOD or live-stream segment into watch_inbox/")
+    p_yt.add_argument("url", help="YouTube video or live stream URL")
+    p_yt.add_argument("--match-id", default=None)
+    p_yt.add_argument("--inbox-dir", default="watch_inbox")
+    p_yt.add_argument("--max-height", type=int, default=1080)
+    p_yt.add_argument("--live-duration-sec", type=float, default=120.0, help="Seconds to capture if URL is live")
+    p_yt.add_argument("--live-from-start", action="store_true")
+    p_yt.add_argument("--process", action="store_true", help="Immediately run pipeline after download")
+    p_yt.add_argument("--profile", default="halftime_fast", choices=["halftime_fast", "postmatch_full"])
+    p_yt.add_argument("--events", default=None)
+    p_yt.add_argument("--calibration", default=None)
+    p_yt.add_argument("--runs-dir", default="runs")
+    p_yt.add_argument("--deliverables-dir", default="deliverables/ipad_ready")
+    p_yt.set_defaults(func=cmd_pull_youtube)
 
     p_watch = sub.add_parser("watch", help="Run watch_inbox/ polling daemon")
     p_watch.add_argument("--inbox", default="watch_inbox")

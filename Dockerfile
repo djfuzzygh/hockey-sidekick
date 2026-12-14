@@ -20,7 +20,7 @@ COPY config ./config
 COPY src ./src
 
 RUN pip install --no-cache-dir --upgrade pip && \
-    pip install --no-cache-dir .
+    pip install --no-cache-dir . yt-dlp
 
 RUN mkdir -p /app/watch_inbox /app/calibrations /app/runs /app/deliverables/ipad_ready
 
