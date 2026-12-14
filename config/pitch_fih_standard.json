@@ -1,0 +1,32 @@
+{
+  "standard": "FIH",
+  "pitch_length_m": 91.4,
+  "pitch_width_m": 55.0,
+  "center_line_x_m": 45.7,
+  "mid_width_y_m": 27.5,
+  "line_23m_left_x_m": 22.9,
+  "line_23m_right_x_m": 68.5,
+  "shooting_circle_radius_m": 14.63,
+  "goal_width_m": 3.66,
+  "goal_depth_m": 1.2,
+  "goal_y_min_m": 25.67,
+  "goal_y_max_m": 29.33,
+  "penalty_spot_distance_m": 6.4,
+  "left_penalty_spot": { "x_m": 6.4, "y_m": 27.5 },
+  "right_penalty_spot": { "x_m": 85.0, "y_m": 27.5 },
+  "zone_thresholds": {
+    "def_deep_max_x_m": 22.9,
+    "def_outlet_max_x_m": 45.7,
+    "att_build_max_x_m": 68.5,
+    "att_23m_min_x_m": 68.5
+  },
+  "zones": [
+    "CIRCLE_ATT",
+    "CIRCLE_DEF",
+    "ATT_23M",
+    "ATT_BUILD",
+    "DEF_OUTLET",
+    "DEF_DEEP",
+    "OUT_OF_BOUNDS"
+  ]
+}

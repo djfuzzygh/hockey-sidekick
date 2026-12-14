@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Hockey Sidekick — demo_match_001</title>
+  <style>
+    body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; margin: 0; padding: 20px; background: #0f1714; color: #eef5f1; }
+    h1, h2, h3 { color: #7ce6a5; }
+    .meta { color: #9db8aa; margin-bottom: 18px; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 16px; margin-top: 16px; }
+    .card { background: #182620; border: 1px solid #2b4237; border-radius: 10px; padding: 14px; }
+    video { width: 100%; border-radius: 6px; background: #000; }
+    a { color: #7ce6a5; }
+  </style>
+</head>
+<body>
+  <h1>Hockey Sidekick — demo_match_001</h1>
+  <div class="meta">Profile: <strong>halftime_fast</strong> | Calibration: missing_fallback</div>
+  <div class="card">
+    <h2>Headline</h2>
+    <p>demo_match_001 (halftime_fast): 4 circle entries, 2 penalty corners, 2 turnovers won across Q1, Q2, Q3, Q4.</p>
+    <h3>Tactical Observations</h3>
+    <ul><li>Lineup segmentation: 3 active unit(s) tracked across substitutions.</li><li>Unit 1 avg defensive line at 20.6m and pressing line at 64.15m (median spacing 26.25m).</li><li>Post-rotation Unit 3 median spacing: 26.31m.</li><li>High press logged 2 trigger(s) yielding 2 turnover(s) won.</li></ul>
+    <h3>Action Cues</h3>
+    <ul><li>Maintain weak-side transfer width before attacking the right channel.</li><li>Keep front-screen press lock on opponent outlet; counter immediately.</li></ul>
+    <h3>Spatial Uncertainty Notes</h3><ul><li>Q1 (8.4s–10.0s): Circle congestion occluded ball [BALL]</li><li>Q2 (31.0s–33.0s): Overlapping midfield press cluster [HOME_06, HOME_07, AWAY_06]</li><li>Q4 (66.0s–67.6s): Fast aerial pass lost in frame [BALL]</li><li>ALL (0.0s–79.5s): Calibration fallback (missing_fallback) [ALL]</li></ul>
+    <p><a href="coaching_brief.md">Markdown Brief</a> | <a href="coaching_brief.json">JSON Brief</a></p>
+  </div>
+  <h2>iPad-Ready 1080p Clips</h2>
+  <div class="grid">
+    
+                <div class="card">
+                  <h3>clip_01_penalty_corner_Q1.mp4</h3>
+                  <video controls playsinline preload="metadata" src="clip_01_penalty_corner_Q1.mp4"></video>
+                  <p><a href="clip_01_penalty_corner_Q1.mp4" download>Download MP4</a></p>
+                </div>
+                
+                <div class="card">
+                  <h3>clip_02_penalty_corner_Q3.mp4</h3>
+                  <video controls playsinline preload="metadata" src="clip_02_penalty_corner_Q3.mp4"></video>
+                  <p><a href="clip_02_penalty_corner_Q3.mp4" download>Download MP4</a></p>
+                </div>
+                
+                <div class="card">
+                  <h3>clip_03_circle_entry_Q2.mp4</h3>
+                  <video controls playsinline preload="metadata" src="clip_03_circle_entry_Q2.mp4"></video>
+                  <p><a href="clip_03_circle_entry_Q2.mp4" download>Download MP4</a></p>
+                </div>
+                
+  </div>
+</body>
+</html>

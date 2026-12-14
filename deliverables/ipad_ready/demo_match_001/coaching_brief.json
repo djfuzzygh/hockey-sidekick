@@ -1,0 +1,150 @@
+{
+  "match_id": "demo_match_001",
+  "profile": "halftime_fast",
+  "generated_at": "2026-12-14T00:29:00.032120+00:00",
+  "quarters_covered": [
+    "Q1",
+    "Q2",
+    "Q3",
+    "Q4"
+  ],
+  "headline_summary": "demo_match_001 (halftime_fast): 4 circle entries, 2 penalty corners, 2 turnovers won across Q1, Q2, Q3, Q4.",
+  "tactical_observations": [
+    "Lineup segmentation: 3 active unit(s) tracked across substitutions.",
+    "Unit 1 avg defensive line at 20.6m and pressing line at 64.15m (median spacing 26.25m).",
+    "Post-rotation Unit 3 median spacing: 26.31m.",
+    "High press logged 2 trigger(s) yielding 2 turnover(s) won."
+  ],
+  "key_metrics": {
+    "event_counts": {
+      "PRESS_TRIGGER": 2,
+      "TURNOVER_WON": 2,
+      "ENTRY_23M": 1,
+      "CIRCLE_ENTRY": 4,
+      "PENALTY_CORNER": 2,
+      "SHOT": 2,
+      "TURNOVER_LOST": 1,
+      "SUBSTITUTION": 2,
+      "COACH_CUE": 1
+    },
+    "by_quarter": {
+      "Q1": {
+        "PRESS_TRIGGER": 1,
+        "TURNOVER_WON": 1,
+        "ENTRY_23M": 1,
+        "CIRCLE_ENTRY": 1,
+        "PENALTY_CORNER": 1,
+        "SHOT": 1
+      },
+      "Q2": {
+        "TURNOVER_LOST": 1,
+        "CIRCLE_ENTRY": 2,
+        "SUBSTITUTION": 1,
+        "TURNOVER_WON": 1
+      },
+      "Q3": {
+        "COACH_CUE": 1,
+        "SUBSTITUTION": 1,
+        "PENALTY_CORNER": 1
+      },
+      "Q4": {
+        "PRESS_TRIGGER": 1,
+        "CIRCLE_ENTRY": 1,
+        "SHOT": 1
+      }
+    },
+    "by_phase": {
+      "HIGH_PRESS": 3,
+      "TRANSITION": 1,
+      "CIRCLE_ATTACK": 6,
+      "SET_PIECE_PC": 3,
+      "OUTLET": 1,
+      "BUILD_UP": 3
+    },
+    "lineup_segments": [
+      {
+        "unit_id": 1,
+        "start_sec": 0.0,
+        "end_sec": 26.5,
+        "defensive_line_x_m": 20.6,
+        "pressing_line_x_m": 64.15,
+        "median_spacing_m": 26.25,
+        "hull_area_m2": 1268.39
+      },
+      {
+        "unit_id": 2,
+        "start_sec": 27.0,
+        "end_sec": 48.5,
+        "defensive_line_x_m": 21.4,
+        "pressing_line_x_m": 65.54,
+        "median_spacing_m": 26.08,
+        "hull_area_m2": 1252.26
+      },
+      {
+        "unit_id": 3,
+        "start_sec": 49.0,
+        "end_sec": 79.5,
+        "defensive_line_x_m": 17.01,
+        "pressing_line_x_m": 61.5,
+        "median_spacing_m": 26.31,
+        "hull_area_m2": 1267.83
+      }
+    ]
+  },
+  "top_moments": [
+    {
+      "event_id": "evt_005",
+      "event_type": "PENALTY_CORNER",
+      "team": "HOME",
+      "quarter": "Q1",
+      "clock_mmss": "00:08",
+      "timestamp_sec": 8.8,
+      "clip_start_sec": 0.8,
+      "clip_end_sec": 12.8,
+      "score": 6.175,
+      "phase": "SET_PIECE_PC",
+      "zone": "CIRCLE_ATT",
+      "notes": "Foot inside circle - PC won"
+    },
+    {
+      "event_id": "evt_014",
+      "event_type": "PENALTY_CORNER",
+      "team": "HOME",
+      "quarter": "Q3",
+      "clock_mmss": "00:13",
+      "timestamp_sec": 53.0,
+      "clip_start_sec": 45.0,
+      "clip_end_sec": 57.0,
+      "score": 6.175,
+      "phase": "SET_PIECE_PC",
+      "zone": "CIRCLE_ATT",
+      "notes": "Baseline deflection PC"
+    },
+    {
+      "event_id": "evt_008",
+      "event_type": "CIRCLE_ENTRY",
+      "team": "AWAY",
+      "quarter": "Q2",
+      "clock_mmss": "00:05",
+      "timestamp_sec": 25.0,
+      "clip_start_sec": 17.0,
+      "clip_end_sec": 29.0,
+      "score": 5.225,
+      "phase": "CIRCLE_ATTACK",
+      "zone": "CIRCLE_DEF",
+      "notes": "Away counter into left circle"
+    }
+  ],
+  "low_confidence_notes": [
+    "Q1 (8.4s\u201310.0s): Circle congestion occluded ball [BALL]",
+    "Q2 (31.0s\u201333.0s): Overlapping midfield press cluster [HOME_06, HOME_07, AWAY_06]",
+    "Q4 (66.0s\u201367.6s): Fast aerial pass lost in frame [BALL]",
+    "ALL (0.0s\u201379.5s): Calibration fallback (missing_fallback) [ALL]"
+  ],
+  "action_cues": [
+    "Maintain weak-side transfer width before attacking the right channel.",
+    "Keep front-screen press lock on opponent outlet; counter immediately."
+  ],
+  "budget_cutoff_reached": false,
+  "markdown_text": "# Coaching Brief \u2014 demo_match_001\n**Profile:** `halftime_fast` | **Quarters:** Q1, Q2, Q3, Q4\n\n## Headline\ndemo_match_001 (halftime_fast): 4 circle entries, 2 penalty corners, 2 turnovers won across Q1, Q2, Q3, Q4.\n\n## Tactical Observations\n- Lineup segmentation: 3 active unit(s) tracked across substitutions.\n- Unit 1 avg defensive line at 20.6m and pressing line at 64.15m (median spacing 26.25m).\n- Post-rotation Unit 3 median spacing: 26.31m.\n- High press logged 2 trigger(s) yielding 2 turnover(s) won.\n\n## Top Moments\n- **Q1 00:08** `PENALTY_CORNER` (HOME) [0.8s\u201312.8s]: Foot inside circle - PC won\n- **Q3 00:13** `PENALTY_CORNER` (HOME) [45.0s\u201357.0s]: Baseline deflection PC\n- **Q2 00:05** `CIRCLE_ENTRY` (AWAY) [17.0s\u201329.0s]: Away counter into left circle\n\n## Action Cues\n- Maintain weak-side transfer width before attacking the right channel.\n- Keep front-screen press lock on opponent outlet; counter immediately.\n\n## Spatial Uncertainty / Low-Confidence Windows\n- Q1 (8.4s\u201310.0s): Circle congestion occluded ball [BALL]\n- Q2 (31.0s\u201333.0s): Overlapping midfield press cluster [HOME_06, HOME_07, AWAY_06]\n- Q4 (66.0s\u201367.6s): Fast aerial pass lost in frame [BALL]\n- ALL (0.0s\u201379.5s): Calibration fallback (missing_fallback) [ALL]\n"
+}

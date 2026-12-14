@@ -1,0 +1,39 @@
+{
+  "halftime_fast": {
+    "name": "halftime_fast",
+    "description": "Fast-track Q1+Q2 processing within break time budget.",
+    "time_budget_sec": 240,
+    "frame_stride": 4,
+    "max_clips": 3,
+    "pre_event_sec": 8.0,
+    "post_event_sec": 4.0,
+    "enable_heatmap": false,
+    "enable_space_control": false,
+    "priority_events": [
+      "CIRCLE_ENTRY",
+      "TURNOVER_WON",
+      "PRESS_TRIGGER",
+      "PENALTY_CORNER"
+    ]
+  },
+  "postmatch_full": {
+    "name": "postmatch_full",
+    "description": "Full-cadence post-match analysis with heatmaps, space control, and full clip exports.",
+    "time_budget_sec": 3600,
+    "frame_stride": 1,
+    "max_clips": 12,
+    "pre_event_sec": 10.0,
+    "post_event_sec": 5.0,
+    "enable_heatmap": true,
+    "enable_space_control": true,
+    "priority_events": [
+      "PENALTY_CORNER",
+      "SHOT",
+      "CIRCLE_ENTRY",
+      "TURNOVER_WON",
+      "PRESS_TRIGGER",
+      "TURNOVER_LOST",
+      "ENTRY_23M"
+    ]
+  }
+}

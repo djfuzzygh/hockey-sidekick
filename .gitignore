@@ -1,0 +1,19 @@
+# Python / venv
+.venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+dist/
+build/
+
+# Runtime scratch / raw footage
+runs/
+watch_inbox/*
+!watch_inbox/.gitkeep
+calibrations/*.json
+!calibrations/.gitkeep
+
+# OS / IDE
+.DS_Store
+.vscode/

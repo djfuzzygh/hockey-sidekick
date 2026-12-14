@@ -1,0 +1,38 @@
+[build-system]
+requires = ["setuptools>=68.0", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "hockey-sidekick"
+version = "0.1.0"
+description = "Local-first field hockey tactical video, event, and spatial analytics tool without GPS/wearables."
+readme = "README.md"
+requires-python = ">=3.11"
+license = { text = "MIT" }
+authors = [
+    { name = "Hockey Sidekick Contributors" },
+]
+dependencies = [
+    "numpy>=1.26.0",
+    "scipy>=1.11.0",
+    "opencv-python>=4.8.0",
+    "imageio>=2.31.0",
+    "imageio-ffmpeg>=0.4.9",
+    "pygame>=2.5.0",
+    "pytest>=8.0.0",
+]
+
+[project.optional-dependencies]
+vision = [
+    "ultralytics>=8.1.0",
+]
+
+[project.scripts]
+hockey-sidekick = "hockey_sidekick.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]
