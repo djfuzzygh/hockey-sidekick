@@ -3,6 +3,8 @@ services:
     build: .
     container_name: hockey-sidekick-worker
     restart: unless-stopped
+    ports:
+      - "8080:8080"
     environment:
       - SDL_VIDEODRIVER=dummy
       - PYTHONUNBUFFERED=1
@@ -13,7 +15,11 @@ services:
       - ./deliverables:/app/deliverables
     command:
       - hockey-sidekick
-      - watch
+      - serve
+      - --host
+      - 0.0.0.0
+      - --port
+      - "8080"
       - --inbox
       - /app/watch_inbox
       - --profile

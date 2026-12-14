@@ -201,6 +201,22 @@ def cmd_pull_youtube(args: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_serve(args: argparse.Namespace) -> int:
+    from hockey_sidekick.server import run_server
+
+    run_server(
+        host=args.host,
+        port=args.port,
+        inbox_dir=args.inbox,
+        runs_root=args.runs_dir,
+        deliverables_root=args.deliverables_dir,
+        profile=args.profile,
+        calibration_path=args.calibration,
+        enable_watch=not args.no_watch,
+    )
+    return 0
+
+
 def cmd_watch(args: argparse.Namespace) -> int:
     daemon = WatchFolderDaemon(
         inbox_dir=args.inbox,
@@ -317,6 +333,17 @@ def build_parser() -> argparse.ArgumentParser:
     p_watch.add_argument("--runs-dir", default="runs")
     p_watch.add_argument("--deliverables-dir", default="deliverables/ipad_ready")
     p_watch.set_defaults(func=cmd_watch)
+
+    p_srv = sub.add_parser("serve", help="Run local web UI + 1-click YouTube ingest server")
+    p_srv.add_argument("--host", default="0.0.0.0")
+    p_srv.add_argument("--port", type=int, default=8080)
+    p_srv.add_argument("--inbox", default="watch_inbox")
+    p_srv.add_argument("--profile", default="halftime_fast", choices=["halftime_fast", "postmatch_full"])
+    p_srv.add_argument("--calibration", default=None)
+    p_srv.add_argument("--runs-dir", default="runs")
+    p_srv.add_argument("--deliverables-dir", default="deliverables/ipad_ready")
+    p_srv.add_argument("--no-watch", action="store_true")
+    p_srv.set_defaults(func=cmd_serve)
 
     p_exp = sub.add_parser("export", help="Export time-range or event-anchored 1080p MP4 clip")
     p_exp.add_argument("--frames", required=True)

@@ -26,4 +26,6 @@ RUN mkdir -p /app/watch_inbox /app/calibrations /app/runs /app/deliverables/ipad
 
 VOLUME ["/app/watch_inbox", "/app/calibrations", "/app/runs", "/app/deliverables"]
 
-CMD ["hockey-sidekick", "watch", "--inbox", "/app/watch_inbox", "--profile", "halftime_fast"]
+EXPOSE 8080
+
+CMD ["hockey-sidekick", "serve", "--host", "0.0.0.0", "--port", "8080"]

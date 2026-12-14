@@ -152,26 +152,30 @@ a:hover { text-decoration: underline; }
     <section class="yt-bar" aria-label="Pull from YouTube">
       <div class="yt-row" style="justify-content:space-between;">
         <div>
-          <strong style="font-size:0.95rem;">Pull from YouTube (Live Stream or Old Match)</strong>
-          <span class="brand-sub" style="margin-left:8px;">Paste a YouTube link to generate your Docker ingest command</span>
+          <strong style="font-size:0.98rem;">Add Match from YouTube (Live Stream or Old Match)</strong>
+          <span class="brand-sub" style="margin-left:8px;">Paste a YouTube link and click Start Processing</span>
         </div>
-        <select id="ytRunner" class="yt-select" onchange="updateYtCmd()">
-          <option value="docker">Docker (Local / Lightsail)</option>
-          <option value="cli">Python CLI</option>
-        </select>
+        <span id="serverBadge" class="pill">Checking worker...</span>
       </div>
       <div class="yt-row">
-        <input id="ytUrl" class="yt-input" type="url" placeholder="https://www.youtube.com/watch?v=... or /live/..." oninput="updateYtCmd()" />
-        <select id="ytProfile" class="yt-select" onchange="updateYtCmd()">
+        <input id="ytUrl" class="yt-input" type="url" placeholder="https://www.youtube.com/watch?v=... or /live/..." />
+        <select id="ytProfile" class="yt-select">
           <option value="halftime_fast">halftime_fast</option>
           <option value="postmatch_full">postmatch_full</option>
         </select>
-        <input id="ytLiveSec" class="yt-input" style="flex:0 1 150px;" type="number" min="10" step="10" value="120" title="Live capture seconds (ignored for old VODs)" oninput="updateYtCmd()" />
+        <input id="ytLiveSec" class="yt-input" style="flex:0 1 130px;" type="number" min="10" step="10" value="120" title="Live capture seconds (for live streams)" />
+        <button type="button" class="btn primary" id="ytStartBtn" onclick="startYouTubeJob()">Start Processing</button>
       </div>
-      <div class="yt-row">
-        <code id="ytCmdPreview" class="yt-cmd">docker compose run --rm hockey-sidekick-worker hockey-sidekick pull-youtube "https://www.youtube.com/watch?v=..." --process --profile halftime_fast --live-duration-sec 120</code>
-        <button type="button" class="btn primary" id="ytCopyBtn" onclick="copyYtCmd()">Copy Command</button>
+      <div id="ytStatusRow" class="yt-row" style="display:none; justify-content:space-between;">
+        <span id="ytStatusText" class="brand-sub" style="margin:0;"></span>
+        <a id="ytResultLink" class="btn" style="display:none;" href="#">Open Match &rarr;</a>
       </div>
+      <details style="font-size:0.8rem; color:var(--text-muted);">
+        <summary style="cursor:pointer;">Worker Connection Settings (for Vercel / remote iPad)</summary>
+        <div class="yt-row" style="margin-top:8px;">
+          <input id="workerBaseUrl" class="yt-input" type="url" placeholder="Leave blank on localhost:8080, or enter http://YOUR-SERVER:8080" oninput="saveWorkerUrl(this.value)" />
+        </div>
+      </details>
     </section>
 
     <main class="match-grid" id="matchGrid">
@@ -191,6 +195,34 @@ a:hover { text-decoration: underline; }
   </div>
 
   <script>
+    function getApiBase() {
+      const saved = (localStorage.getItem("hs_worker_url") || "").trim().replace(/\/$/, "");
+      if (saved) return saved;
+      if (window.location.protocol === "file:") return "http://localhost:8080";
+      return "";
+    }
+
+    function saveWorkerUrl(val) {
+      localStorage.setItem("hs_worker_url", (val || "").trim());
+      checkHealth();
+    }
+
+    async function checkHealth() {
+      const badge = document.getElementById("serverBadge");
+      const base = getApiBase();
+      try {
+        const res = await fetch(`${base}/api/health`, { method: "GET" });
+        if (res.ok) {
+          badge.textContent = "Worker Ready";
+          badge.className = "pill ok";
+          return true;
+        }
+      } catch (_) {}
+      badge.textContent = "Static Mode (open http://localhost:8080)";
+      badge.className = "pill warn";
+      return false;
+    }
+
     function filterMatches(query) {
       const q = (query || "").trim().toLowerCase();
       document.querySelectorAll(".match-card").forEach(card => {
@@ -199,28 +231,74 @@ a:hover { text-decoration: underline; }
       });
     }
 
-    function updateYtCmd() {
-      const url = (document.getElementById("ytUrl").value || "https://www.youtube.com/watch?v=...").trim();
+    async function startYouTubeJob() {
+      const url = (document.getElementById("ytUrl").value || "").trim();
       const profile = document.getElementById("ytProfile").value;
-      const liveSec = document.getElementById("ytLiveSec").value || "120";
-      const runner = document.getElementById("ytRunner").value;
-      const prefix = runner === "docker"
-        ? "docker compose run --rm hockey-sidekick-worker hockey-sidekick"
-        : "hockey-sidekick";
-      const cmd = `${prefix} pull-youtube "${url}" --process --profile ${profile} --live-duration-sec ${liveSec}`;
-      document.getElementById("ytCmdPreview").textContent = cmd;
-    }
+      const liveSec = Number(document.getElementById("ytLiveSec").value || "120");
+      const statusRow = document.getElementById("ytStatusRow");
+      const statusText = document.getElementById("ytStatusText");
+      const resultLink = document.getElementById("ytResultLink");
+      const startBtn = document.getElementById("ytStartBtn");
 
-    function copyYtCmd() {
-      const text = document.getElementById("ytCmdPreview").textContent;
-      if (navigator.clipboard) {
-        navigator.clipboard.writeText(text).then(() => {
-          const btn = document.getElementById("ytCopyBtn");
-          btn.textContent = "Copied!";
-          setTimeout(() => { btn.textContent = "Copy Command"; }, 1500);
+      if (!url) {
+        statusRow.style.display = "flex";
+        statusText.textContent = "Please paste a YouTube URL first.";
+        return;
+      }
+
+      statusRow.style.display = "flex";
+      resultLink.style.display = "none";
+      startBtn.disabled = true;
+      statusText.textContent = "Starting YouTube download & processing...";
+
+      const base = getApiBase();
+      try {
+        const res = await fetch(`${base}/api/youtube`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ url, profile, live_duration_sec: liveSec })
         });
+        const data = await res.json();
+        if (!res.ok) {
+          throw new Error(data.error || `HTTP ${res.status}`);
+        }
+        pollJob(base, data.job_id);
+      } catch (err) {
+        startBtn.disabled = false;
+        statusText.textContent = `Could not reach worker (${err.message}). Make sure Hockey Sidekick is running on port 8080.`;
       }
     }
+
+    async function pollJob(base, jobId) {
+      const statusText = document.getElementById("ytStatusText");
+      const resultLink = document.getElementById("ytResultLink");
+      const startBtn = document.getElementById("ytStartBtn");
+
+      const timer = setInterval(async () => {
+        try {
+          const res = await fetch(`${base}/api/jobs/${jobId}`);
+          const job = await res.json();
+          statusText.textContent = job.message || job.status;
+          if (job.status === "done") {
+            clearInterval(timer);
+            startBtn.disabled = false;
+            if (job.result_url) {
+              resultLink.href = job.result_url.replace(/^\//, "");
+              resultLink.style.display = "inline-flex";
+            }
+          } else if (job.status === "error") {
+            clearInterval(timer);
+            startBtn.disabled = false;
+          }
+        } catch (_) {}
+      }, 1500);
+    }
+
+    (function init() {
+      const input = document.getElementById("workerBaseUrl");
+      if (input) input.value = localStorage.getItem("hs_worker_url") || "";
+      checkHealth();
+    })();
   </script>
 </body>
 </html>
