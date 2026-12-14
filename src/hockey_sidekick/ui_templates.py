@@ -603,6 +603,9 @@ def render_root_gallery_html(deliverables_root: str | Path) -> str:
           headers: {{ "Content-Type": "application/json" }},
           body: JSON.stringify({{ url, profile, live_duration_sec: liveSec }})
         }});
+        if (res.status === 404) {{
+          throw new Error("Static site has no Python worker. Open http://localhost:8080 (with Docker running) or set your Worker URL below.");
+        }}
         const data = await res.json();
         if (!res.ok) {{
           throw new Error(data.error || `HTTP ${{res.status}}`);
@@ -610,7 +613,9 @@ def render_root_gallery_html(deliverables_root: str | Path) -> str:
         pollJob(base, data.job_id);
       }} catch (err) {{
         startBtn.disabled = false;
-        statusText.textContent = `Could not reach worker (${{err.message}}). Make sure Hockey Sidekick is running on port 8080.`;
+        statusText.textContent = err.message.includes("Static site")
+          ? err.message
+          : `Could not reach worker (${{err.message}}). Open http://localhost:8080 with Docker running.`;
       }}
     }}
 
