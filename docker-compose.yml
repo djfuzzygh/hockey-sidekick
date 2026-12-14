@@ -1,0 +1,24 @@
+services:
+  hockey-sidekick-worker:
+    build: .
+    container_name: hockey-sidekick-worker
+    restart: unless-stopped
+    environment:
+      - SDL_VIDEODRIVER=dummy
+      - PYTHONUNBUFFERED=1
+    volumes:
+      - ./watch_inbox:/app/watch_inbox
+      - ./calibrations:/app/calibrations
+      - ./runs:/app/runs
+      - ./deliverables:/app/deliverables
+    command:
+      - hockey-sidekick
+      - watch
+      - --inbox
+      - /app/watch_inbox
+      - --profile
+      - halftime_fast
+      - --runs-dir
+      - /app/runs
+      - --deliverables-dir
+      - /app/deliverables/ipad_ready
