@@ -25,6 +25,10 @@ from hockey_sidekick.schemas import (
     write_jsonl,
 )
 from hockey_sidekick.tracker_pipeline import process_video_to_frames
+from hockey_sidekick.ui_templates import (
+    render_match_review_html,
+    write_root_gallery_html,
+)
 
 DEFAULT_PROFILES_PATH = (
     Path(__file__).resolve().parents[2] / "config" / "pipeline_profiles.json"
@@ -296,6 +300,7 @@ class ReplayPackagingAgent:
         index_html = self._build_ipad_index_html(manifest, brief, exported_clips)
         index_path = deliverable_dir / "index.html"
         index_path.write_text(index_html, encoding="utf-8")
+        write_root_gallery_html(deliverable_dir.parent)
 
         return (exported_clips, index_path, budget_cutoff_reached)
 
@@ -305,61 +310,7 @@ class ReplayPackagingAgent:
         brief: CoachingBrief,
         clips: list[Path],
     ) -> str:
-        clip_cards = []
-        for c in clips:
-            safe_name = html.escape(c.name)
-            clip_cards.append(
-                f"""
-                <div class="card">
-                  <h3>{safe_name}</h3>
-                  <video controls playsinline preload="metadata" src="{safe_name}"></video>
-                  <p><a href="{safe_name}" download>Download MP4</a></p>
-                </div>
-                """
-            )
-        if not clip_cards:
-            clip_cards.append("<p>No video clips exported (budget cutoff or no moments).</p>")
-
-        obs_items = "".join(f"<li>{html.escape(o)}</li>" for o in brief.tactical_observations)
-        cue_items = "".join(f"<li>{html.escape(c)}</li>" for c in brief.action_cues)
-        low_conf_items = "".join(f"<li>{html.escape(n)}</li>" for n in brief.low_confidence_notes)
-
-        return f"""<!DOCTYPE html>
-<html lang="en">
-<head>
-  <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Hockey Sidekick — {html.escape(manifest.match_id)}</title>
-  <style>
-    body {{ font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; margin: 0; padding: 20px; background: #0f1714; color: #eef5f1; }}
-    h1, h2, h3 {{ color: #7ce6a5; }}
-    .meta {{ color: #9db8aa; margin-bottom: 18px; }}
-    .grid {{ display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 16px; margin-top: 16px; }}
-    .card {{ background: #182620; border: 1px solid #2b4237; border-radius: 10px; padding: 14px; }}
-    video {{ width: 100%; border-radius: 6px; background: #000; }}
-    a {{ color: #7ce6a5; }}
-  </style>
-</head>
-<body>
-  <h1>Hockey Sidekick — {html.escape(manifest.match_id)}</h1>
-  <div class="meta">Profile: <strong>{html.escape(manifest.profile)}</strong> | Calibration: {html.escape(manifest.calibration_status)}</div>
-  <div class="card">
-    <h2>Headline</h2>
-    <p>{html.escape(brief.headline_summary)}</p>
-    <h3>Tactical Observations</h3>
-    <ul>{obs_items}</ul>
-    <h3>Action Cues</h3>
-    <ul>{cue_items}</ul>
-    {"<h3>Spatial Uncertainty Notes</h3><ul>" + low_conf_items + "</ul>" if low_conf_items else ""}
-    <p><a href="coaching_brief.md">Markdown Brief</a> | <a href="coaching_brief.json">JSON Brief</a></p>
-  </div>
-  <h2>iPad-Ready 1080p Clips</h2>
-  <div class="grid">
-    {"".join(clip_cards)}
-  </div>
-</body>
-</html>
-"""
+        return render_match_review_html(manifest=manifest, brief=brief, clips=clips)
 
 
 class MatchPipelineOrchestrator:

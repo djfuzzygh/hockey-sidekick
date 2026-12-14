@@ -9,51 +9,12 @@ DELIV_DIR="${ROOT_DIR}/deliverables/ipad_ready"
 
 mkdir -p "${DELIV_DIR}"
 
-python3 - "${DELIV_DIR}" <<'PY'
-import html
+PYTHONPATH="${ROOT_DIR}/src:${PYTHONPATH:-}" python3 - "${DELIV_DIR}" <<'PY'
 import sys
-from pathlib import Path
+from hockey_sidekick.ui_templates import write_root_gallery_html
 
-deliv_dir = Path(sys.argv[1])
-matches = sorted(
-    p.name for p in deliv_dir.iterdir()
-    if p.is_dir() and (p / "index.html").exists()
-)
-
-items = "\n".join(
-    f'      <li><a href="{html.escape(m)}/index.html">{html.escape(m)}</a></li>'
-    for m in matches
-) or "      <li>No matches processed yet.</li>"
-
-page = f"""<!DOCTYPE html>
-<html lang="en">
-<head>
-  <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Hockey Sidekick — Match Deliverables</title>
-  <style>
-    body {{ font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; margin: 0; padding: 24px; background: #0f1714; color: #eef5f1; }}
-    h1 {{ color: #7ce6a5; margin-bottom: 6px; }}
-    .sub {{ color: #9db8aa; margin-bottom: 24px; }}
-    .card {{ background: #182620; border: 1px solid #2b4237; border-radius: 10px; padding: 16px; max-width: 640px; }}
-    a {{ color: #7ce6a5; text-decoration: none; font-weight: 600; }}
-    a:hover {{ text-decoration: underline; }}
-  </style>
-</head>
-<body>
-  <h1>Hockey Sidekick</h1>
-  <div class="sub">iPad-ready 1080p tactical clips &amp; coaching briefs (no GPS/wearables).</div>
-  <div class="card">
-    <h2>Available Matches</h2>
-    <ul>
-{items}
-    </ul>
-  </div>
-</body>
-</html>
-"""
-(deliv_dir / "index.html").write_text(page, encoding="utf-8")
-print(f"Updated {deliv_dir / 'index.html'} with {len(matches)} match(es).")
+out = write_root_gallery_html(sys.argv[1])
+print(f"Updated {out}")
 PY
 
 if [[ "${1:-}" == "--git-push" ]]; then
